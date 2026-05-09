@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College Question Paper Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    .app {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    .search-bar {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .paper-card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .paper-card button {
+      margin-top: 10px;
+      padding: 8px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .bookmark-list {
+      margin-top: 30px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .bookmark-item {
+      padding: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📚 College Question Paper Library</h1>
+    <input id="search" class="search-bar" type="text" placeholder="Search by subject, year, or department...">
+    <div id="papers"></div>
+    <div class="bookmark-list">
+      <h2>Bookmarked Papers</h2>
+      <div id="bookmarks"></div>
+    </div>
+  </div>
+
+  <script>
+    // Static dataset
+    const papersData = [
+      {
+        id: "CN2022",
+        subject: "Computer Networks",
+        year: 2022,
+        semester: 5,
+        department: "CSE",
+        marks: 70,
+        questions: [
+          "Explain OSI model.",
+          "Differentiate TCP and UDP."
+        ]
+      },
+      {
+        id: "DBMS2021",
+        subject: "Database Management",
+        year: 2021,
+        semester: 4,
+        department: "CSE",
+        marks: 60,
+        questions: [
+          "Define normalization.",
+          "Explain ACID properties."
+        ]
+      }
+    ];
+
+    let bookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
+
+    const papersContainer = document.getElementById("papers");
+    const bookmarksContainer = document.getElementById("bookmarks");
+    const searchInput = document.getElementById("search");
+
+    function renderPapers(list) {
+      papersContainer.innerHTML = "";
+      list.forEach(paper => {
+        const card = document.createElement("div");
+        card.className = "paper-card";
+        card.innerHTML = `
+          <h3>${paper.subject} (${paper.year})</h3>
+          <p>Semester: ${paper.semester} | Dept: ${paper.department}</p>
+          <p>Marks: ${paper.marks}</p>
+          <ul>${paper.questions.map(q => `<li>${q}</li>`).join("")}</ul>
+          <button onclick="bookmarkPaper('${paper.id}')">⭐ Bookmark</button>
+        `;
+        papersContainer.appendChild(card);
+      });
+    }
+
+    function renderBookmarks() {
+      bookmarksContainer.innerHTML = "";
+      if (bookmarks.length === 0) {
+        bookmarksContainer.innerHTML = "<p>No bookmarks yet.</p>";
+      } else {
+        bookmarks.forEach(b => {
+          const item = document.createElement("div");
+          item.className = "bookmark-item";
+          item.textContent = `${b.subject} (${b.year})`;
+          bookmarksContainer.appendChild(item);
+        });
+      }
+    }
+
+    function bookmarkPaper(id) {
+      const paper = papersData.find(p => p.id === id);
+      if (!bookmarks.some(b => b.id === id)) {
+        bookmarks.push(paper);
+        localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+        renderBookmarks();
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.toLowerCase();
+      const filtered = papersData.filter(p =>
+        p.subject.toLowerCase().includes(q) ||
+        p.department.toLowerCase().includes(q) ||
+        String(p.year).includes(q)
+      );
+      renderPapers(filtered);
+    });
+
+    // Initial render
+    renderPapers(papersData);
+    renderBookmarks();
+  </script>
+</body>
+</html>
